@@ -1,0 +1,30 @@
+# Dependencies
+node_modules
+**/node_modules
+
+# Builds
+dist
+**/dist
+build
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+!.env.prod.example
+certbot
+
+# Git & misc
+.git
+.gitignore
+*.log
+*.pptx
+*.docx
+presentation_assets
+pgdata
+README.md
+prep.txt
+todo.md
+PROJECT_MASTER_DOCUMENTATION.md
+UML_DIAGRAMS.md
+DEPLOY_AZURE.md

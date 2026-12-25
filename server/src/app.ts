@@ -8,10 +8,13 @@ import { env } from './config/env';
 
 export const app = express();
 
+// Trust first proxy (Nginx) so req.ip, req.protocol, and req.secure work accurately
+app.set('trust proxy', 1);
+
 // Security Headers
 app.use(helmet());
 
-// CORS configuration supporting dynamic Vercel subdomains
+// CORS configuration
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -25,7 +28,7 @@ app.use(
       ) {
         return callback(null, true);
       }
-      return callback(null, true);
+      return callback(new Error('Not allowed by CORS'));
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -54,8 +57,14 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Automatic Remote Seed Endpoint
+// Automatic Remote Seed Endpoint (disabled in production to prevent DB wipes)
 app.get('/api/seed', async (req, res) => {
+  if (env.NODE_ENV === 'production') {
+    return res.status(403).json({
+      success: false,
+      error: 'Seed endpoint is disabled in production.',
+    });
+  }
   try {
     await seedDatabase();
     res.json({ success: true, message: 'Database seeded successfully with demo accounts, projects, tasks, and activity logs.' });

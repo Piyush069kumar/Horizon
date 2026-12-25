@@ -12,11 +12,8 @@ if (env.REDIS_URL) {
       enableOfflineQueue: false,
       lazyConnect: false,
       retryStrategy(times) {
-        if (times > 3) {
-          // Stop retrying aggressively so the application can run on in-memory fallback
-          return null;
-        }
-        return Math.min(times * 300, 1500);
+        // Reconnect with capped backoff so Redis outages recover automatically
+        return Math.min(times * 500, 5000);
       },
     });
 
@@ -32,19 +29,19 @@ if (env.REDIS_URL) {
     redisClient.on('error', (err) => {
       isReady = false;
       // Log concise warning without flooding console
-      console.warn('⚠️  Redis connection alert (fallback to in-memory store):', err.message);
+      console.warn('⚠️  Redis connection alert (rate limiter failing open):', err.message);
     });
 
     redisClient.on('close', () => {
       isReady = false;
     });
   } catch (err) {
-    console.warn('⚠️  Redis initialization skipped (running with in-memory fallback):', err instanceof Error ? err.message : err);
+    console.warn('⚠️  Redis initialization skipped (rate limiter disabled):', err instanceof Error ? err.message : err);
     redisClient = null;
     isReady = false;
   }
 } else {
-  console.log('ℹ️  No REDIS_URL provided; using in-memory rate limiting & caching.');
+  console.log('ℹ️  No REDIS_URL provided; Redis rate limiting disabled.');
 }
 
 /**
