@@ -42,9 +42,10 @@ export class UserRepository {
     });
   }
 
-  async create(data: CreateUserInput & { passwordHash: string }) {
+  async create(data: Omit<CreateUserInput, 'password'> & { passwordHash: string }) {
+    const { password, ...dbData } = data as any;
     return prisma.user.create({
-      data,
+      data: dbData,
       select: {
         id: true,
         name: true,
@@ -57,10 +58,11 @@ export class UserRepository {
     });
   }
 
-  async update(id: string, data: Partial<UpdateUserInput> & { passwordHash?: string; lastSeenAt?: Date }) {
+  async update(id: string, data: Partial<Omit<UpdateUserInput, 'password'>> & { passwordHash?: string; lastSeenAt?: Date }) {
+    const { password, ...dbData } = data as any;
     return prisma.user.update({
       where: { id },
-      data,
+      data: dbData,
       select: {
         id: true,
         name: true,

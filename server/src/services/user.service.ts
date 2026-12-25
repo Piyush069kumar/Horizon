@@ -20,19 +20,21 @@ export class UserService {
     if (existing) throw AppError.conflict('Email address is already in use');
 
     const passwordHash = await bcrypt.hash(input.password, 10);
-    return userRepository.create({ ...input, passwordHash });
+    const { password, ...userData } = input;
+    return userRepository.create({ ...userData, passwordHash });
   }
 
   async updateUser(id: string, input: UpdateUserInput) {
     const user = await userRepository.findById(id);
     if (!user) throw AppError.notFound('User not found');
 
+    const { password, ...userData } = input;
     let passwordHash: string | undefined;
-    if (input.password) {
-      passwordHash = await bcrypt.hash(input.password, 10);
+    if (password) {
+      passwordHash = await bcrypt.hash(password, 10);
     }
 
-    return userRepository.update(id, { ...input, passwordHash });
+    return userRepository.update(id, { ...userData, ...(passwordHash ? { passwordHash } : {}) });
   }
 
   async deleteUser(id: string) {

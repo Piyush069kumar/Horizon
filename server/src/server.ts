@@ -6,6 +6,7 @@ import { initOverdueTaskJob } from './jobs/overdueJob';
 
 import { prisma } from './repositories/prisma';
 import { seedDatabase } from './services/autoSeedService';
+import { closeRedis } from './config/redis';
 
 const server = http.createServer(app);
 
@@ -62,14 +63,15 @@ const gracefulShutdown = async (signal: string) => {
   server.close(async () => {
     console.log('🔒 HTTP server closed (no new incoming connections).');
 
-    // 4. Disconnect Prisma database pool cleanly
+    // 4. Disconnect Prisma database pool and Redis cleanly
     try {
       await prisma.$disconnect();
       console.log('📦 PostgreSQL connection pool closed cleanly.');
+      await closeRedis();
       console.log('✅ Graceful shutdown completed. Exiting process.');
       process.exit(0);
     } catch (err) {
-      console.error('❌ Error disconnecting database:', err);
+      console.error('❌ Error during database/redis shutdown:', err);
       process.exit(1);
     }
   });

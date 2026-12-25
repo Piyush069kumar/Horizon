@@ -15,6 +15,7 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET: z.string().default('Horizon_super_secret_refresh_key_2026_prod'),
   ACCESS_TOKEN_EXPIRES_IN: z.string().default('15m'),
   REFRESH_TOKEN_EXPIRES_IN: z.string().default('7d'),
+  REDIS_URL: z.string().optional(),
 });
 
 const parseResult = envSchema.safeParse(process.env);

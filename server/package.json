@@ -11,6 +11,7 @@
     "prisma:push": "prisma db push",
     "prisma:migrate": "prisma migrate dev",
     "seed": "tsx prisma/seed.ts",
+    "benchmark": "tsx scripts/benchmark.ts",
     "test": "vitest run"
   },
   "prisma": {
@@ -24,6 +25,7 @@
     "dotenv": "^16.4.5",
     "express": "^4.18.3",
     "helmet": "^7.1.0",
+    "ioredis": "^6.1.0",
     "jsonwebtoken": "^9.0.2",
     "node-cron": "^3.0.3",
     "prisma": "^5.22.0",

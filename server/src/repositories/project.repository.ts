@@ -108,7 +108,12 @@ export class ProjectRepository {
 
   async create(data: CreateProjectInput & { ownerId: string }) {
     return prisma.project.create({
-      data,
+      data: {
+        name: data.name,
+        description: data.description,
+        clientId: data.clientId,
+        ownerId: data.ownerId,
+      },
       include: {
         client: { select: { id: true, name: true, company: true } },
         owner: { select: { id: true, name: true, email: true } },
@@ -117,9 +122,15 @@ export class ProjectRepository {
   }
 
   async update(id: string, data: UpdateProjectInput) {
+    const updateData: any = {};
+    if (data.name !== undefined) updateData.name = data.name;
+    if (data.description !== undefined) updateData.description = data.description;
+    if (data.clientId !== undefined) updateData.clientId = data.clientId;
+    if (data.ownerId !== undefined) updateData.ownerId = data.ownerId;
+
     return prisma.project.update({
       where: { id },
-      data,
+      data: updateData,
       include: {
         client: { select: { id: true, name: true, company: true } },
         owner: { select: { id: true, name: true, email: true } },

@@ -29,13 +29,24 @@ export class ClientRepository {
   }
 
   async create(data: CreateClientInput) {
-    return prisma.client.create({ data });
+    return prisma.client.create({
+      data: {
+        name: data.name,
+        email: data.email,
+        company: data.company,
+      },
+    });
   }
 
   async update(id: string, data: UpdateClientInput) {
+    const updateData: any = {};
+    if (data.name !== undefined) updateData.name = data.name;
+    if (data.email !== undefined) updateData.email = data.email;
+    if (data.company !== undefined) updateData.company = data.company;
+
     return prisma.client.update({
       where: { id },
-      data,
+      data: updateData,
     });
   }
 

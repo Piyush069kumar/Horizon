@@ -36,6 +36,10 @@ export class AppError extends Error {
     return new AppError(422, 'VALIDATION_ERROR', message, details);
   }
 
+  static tooManyRequests(message: string = 'Too many requests. Please try again later.') {
+    return new AppError(429, 'TOO_MANY_REQUESTS', message);
+  }
+
   static internal(message: string = 'Internal server error') {
     return new AppError(500, 'INTERNAL_SERVER_ERROR', message);
   }

@@ -85,10 +85,17 @@ export class TaskRepository {
   }
 
   async update(id: string, data: UpdateTaskInput) {
-    const updateData: Prisma.TaskUpdateInput = { ...data };
-    if (data.dueDate) {
+    const updateData: any = {};
+    if (data.title !== undefined) updateData.title = data.title;
+    if (data.description !== undefined) updateData.description = data.description;
+    if (data.projectId !== undefined) updateData.projectId = data.projectId;
+    if (data.assignedDeveloperId !== undefined) updateData.assignedDeveloperId = data.assignedDeveloperId;
+    if (data.priority !== undefined) updateData.priority = data.priority;
+    if (data.dueDate !== undefined) {
+      updateData.dueDate = data.dueDate;
       updateData.isOverdue = new Date(data.dueDate) < new Date();
     }
+
     return prisma.task.update({
       where: { id },
       data: updateData,
